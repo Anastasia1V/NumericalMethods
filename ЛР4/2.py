@@ -1,6 +1,8 @@
 import math
+import matplotlib.pyplot as plt
 
 
+GRAPH_FILE = '2.png'
 A = 1
 B = 2
 Y_A = 1 + 4 * math.log(2)
@@ -123,6 +125,41 @@ def runge_romberg(method, h, p):
     return r_table
 
 
+def draw_graph():
+    left_border = A
+    right_border = B
+    points_count = 1000
+    list_x = list()
+    for i in range(points_count + 1):
+        x = left_border + (right_border - left_border) * i / points_count
+        list_x.append(x)
+    list_y = list()
+    for x in list_x:
+        list_y.append(exact_solution(x))
+    x_s1, y_s1 = shooting_method(0.1)
+    x_s2, y_s2 = shooting_method(0.05)
+    x_f1, y_f1 = finite_difference_method(0.1)
+    x_f2, y_f2 = finite_difference_method(0.05)
+    figure, axes = plt.subplots(figsize=(10, 7))
+    axes.plot(list_x, list_y, color='tab:blue', label='Точное решение')
+    label_sh_1 = 'Метод стрельбы, шаг=0.1'
+    label_sh_2 = 'Метод стрельбы, шаг=0.05'
+    label_fin_d_1 = 'Конечно-разностный метод, шаг=0.1'
+    label_fin_d_2 = 'Конечно-разностный метод, шаг=0.05'
+    axes.scatter(x_s1, y_s1, color='tab:blue', zorder=4, label=label_sh_1)
+    axes.scatter(x_s2, y_s2, color='tab:orange', zorder=4, label=label_sh_2)
+    axes.scatter(x_f1, y_f1, color='tab:green', zorder=4, label=label_fin_d_1)
+    axes.scatter(x_f2, y_f2, color='tab:red', zorder=4, label=label_fin_d_2)
+    axes.set_title('Краевая задача')
+    axes.set_xlabel('x')
+    axes.set_ylabel('y')
+    axes.grid(True)
+    axes.legend()
+    figure.tight_layout()
+    figure.savefig(GRAPH_FILE)
+    plt.close(figure)
+
+
 def main():
     try:
         with open('input2.txt', 'r', encoding='utf-8') as file:
@@ -131,6 +168,7 @@ def main():
         raise FileNotFoundError('Отсутствует input2.txt')
     except Exception as e:
         raise ValueError(f'Некорректный input2.txt: {e}')
+    draw_graph()
     with open('output2.txt', 'w', encoding='utf-8') as file:
         file.write(f'h = {h}\n\n')
         x, y = shooting_method(h)

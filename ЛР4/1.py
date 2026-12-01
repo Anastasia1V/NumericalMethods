@@ -1,6 +1,8 @@
 import math
+import matplotlib.pyplot as plt
 
 
+GRAPH_FILE = '1.png'
 X0 = 1
 XN = 2
 Y0 = 1 + math.exp(1 / 2)
@@ -86,6 +88,38 @@ def runge_romberg(method, h, p):
     return r_table
 
 
+def draw_graph(h):
+    x_e, y_e = euler_method(h)
+    x_r, y_r = runge_kutta_4(h)
+    x_a, y_a = adams_method(h)
+    left_border = X0
+    right_border = XN
+    points_count = 1000
+    list_x = list()
+    for i in range(points_count + 1):
+        x = left_border + (right_border - left_border) * i / points_count
+        list_x.append(x)
+    list_y = list()
+    for x in list_x:
+        list_y.append(exact_solution(x))
+    figure, axes = plt.subplots(figsize=(10, 7))
+    axes.plot(list_x, list_y, color='tab:blue', label='Точное решение')
+    label_e = f'Метод Эйлера, шаг={h}'
+    label_r = f'Метод Рунге-Кутты, шаг={h}'
+    label_a = f'Метод Адамса, шаг={h}'
+    axes.scatter(x_e, y_e, color='tab:orange', zorder=4, label=label_e)
+    axes.scatter(x_r, y_r, color='tab:green', zorder=4, label=label_r)
+    axes.scatter(x_a, y_a, color='tab:red', zorder=4, label=label_a)
+    axes.set_title('Задача Коши')
+    axes.set_xlabel('x')
+    axes.set_ylabel('y')
+    axes.grid(True)
+    axes.legend()
+    figure.tight_layout()
+    figure.savefig(GRAPH_FILE)
+    plt.close(figure)
+
+
 def main():
     try:
         with open('input1.txt', 'r', encoding='utf-8') as file:
@@ -94,6 +128,7 @@ def main():
         raise FileNotFoundError('Отсутствует input1.txt')
     except Exception as e:
         raise ValueError(f'Некорректный input1.txt: {e}')
+    draw_graph(h)
     with open('output1.txt', 'w', encoding='utf-8') as file:
         file.write(f'h = {h}\n\n')
         x, y = euler_method(h)
